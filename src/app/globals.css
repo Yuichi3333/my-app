@@ -1,8 +1,22 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #fff6f0;
+  --foreground: #3a2a26;
+
+  --puyo-strawberry: #ff5675;
+  --puyo-strawberry-light: #ffb3c2;
+  --puyo-lemon: #ffd34a;
+  --puyo-lemon-light: #fff0a8;
+  --puyo-melon: #4ed68e;
+  --puyo-melon-light: #b5f0cb;
+  --puyo-soda: #4ec1ff;
+  --puyo-soda-light: #c1e8ff;
+  --puyo-grape: #b97cff;
+  --puyo-grape-light: #e0c4ff;
+
+  --board-glass: rgba(255, 255, 255, 0.55);
+  --board-rim: rgba(255, 209, 178, 0.85);
 }
 
 @theme inline {
@@ -10,17 +24,88 @@
   --color-foreground: var(--foreground);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
+
+  --color-cream: #fff6f0;
+  --color-caramel: #b97142;
+  --color-cocoa: #3a2a26;
+
+  --color-strawberry: var(--puyo-strawberry);
+  --color-lemon: var(--puyo-lemon);
+  --color-melon: var(--puyo-melon);
+  --color-soda: var(--puyo-soda);
+  --color-grape: var(--puyo-grape);
+
+  --animate-puyo-squish: puyo-squish 360ms cubic-bezier(0.34, 1.56, 0.64, 1);
+  --animate-puyo-pop: puyo-pop 360ms cubic-bezier(0.55, 0, 0.55, 0.2);
+  --animate-puyo-bob: puyo-bob 2.4s ease-in-out infinite;
+  --animate-sparkle: sparkle 700ms ease-out forwards;
+  --animate-rise: rise 600ms ease-out;
+  --animate-banner-pop: banner-pop 500ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes puyo-squish {
+  0% { transform: scaleY(0.6) scaleX(1.2) translateY(8%); }
+  60% { transform: scaleY(1.08) scaleX(0.92); }
+  100% { transform: scaleY(1) scaleX(1); }
+}
+
+@keyframes puyo-pop {
+  0% { transform: scale(1); filter: brightness(1); }
+  40% { transform: scale(1.25); filter: brightness(1.4) saturate(1.5); }
+  100% { transform: scale(0); opacity: 0; filter: brightness(2); }
+}
+
+@keyframes puyo-bob {
+  0%, 100% { transform: translateY(0) rotate(-1deg); }
+  50% { transform: translateY(-3px) rotate(1deg); }
+}
+
+@keyframes sparkle {
+  0% { transform: scale(0) rotate(0); opacity: 0; }
+  30% { opacity: 1; }
+  100% { transform: scale(1.6) rotate(90deg); opacity: 0; }
+}
+
+@keyframes rise {
+  0% { transform: translateY(12px); opacity: 0; }
+  100% { transform: translateY(0); opacity: 1; }
+}
+
+@keyframes banner-pop {
+  0% { transform: scale(0.6) rotate(-6deg); opacity: 0; }
+  60% { transform: scale(1.12) rotate(2deg); opacity: 1; }
+  100% { transform: scale(1) rotate(0); opacity: 1; }
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    --background: #1a1117;
+    --foreground: #ffe9d6;
+    --board-glass: rgba(60, 30, 50, 0.55);
+    --board-rim: rgba(255, 175, 130, 0.4);
   }
 }
 
+html, body {
+  font-family: var(--font-sans), "Hiragino Maru Gothic ProN", "Yu Gothic", "Helvetica Neue", sans-serif;
+}
+
 body {
-  background: var(--background);
+  background:
+    radial-gradient(1200px 600px at 10% -10%, #ffe1c7 0%, transparent 60%),
+    radial-gradient(900px 500px at 100% 10%, #ffd0e1 0%, transparent 55%),
+    radial-gradient(800px 700px at 50% 110%, #d8f0ff 0%, transparent 60%),
+    var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  min-height: 100vh;
+}
+
+@media (prefers-color-scheme: dark) {
+  body {
+    background:
+      radial-gradient(1200px 600px at 10% -10%, #4a2438 0%, transparent 60%),
+      radial-gradient(900px 500px at 100% 10%, #2f1a3a 0%, transparent 55%),
+      radial-gradient(800px 700px at 50% 110%, #1d2b3a 0%, transparent 60%),
+      var(--background);
+  }
 }
