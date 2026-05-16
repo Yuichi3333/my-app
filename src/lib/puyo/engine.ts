@@ -50,6 +50,7 @@ export class PuyoEngine {
   private resolveHandle: ReturnType<typeof setTimeout> | null = null;
   private softDropping = false;
   private disposed = false;
+  private resolveToken = 0;
 
   static readonly DIMS = { COLS, ROWS, VISIBLE_ROWS };
 
@@ -111,7 +112,9 @@ export class PuyoEngine {
       pivot: { ...s.current.pivot, row: s.current.pivot.row + distance },
     };
     const locked = lockPair(s.board, dropped);
+    this.softDropping = false;
     this.clearTimers();
+    this.resolveToken++;
     this.fire({ type: "lock" });
     this.beginResolve(locked);
   };
@@ -122,8 +125,10 @@ export class PuyoEngine {
   };
 
   reset = () => {
+    saveBests({ bestScore: this.state.bestScore, bestChain: this.state.bestChain });
     this.clearTimers();
     this.softDropping = false;
+    this.resolveToken++;
     const bests: Bests = {
       bestScore: this.state.bestScore,
       bestChain: this.state.bestChain,
@@ -183,6 +188,7 @@ export class PuyoEngine {
       this.commit({ current: next });
       this.scheduleTick();
     } else {
+      this.softDropping = false;
       const locked = lockPair(s.board, s.current);
       this.fire({ type: "lock" });
       this.beginResolve(locked);
@@ -190,12 +196,14 @@ export class PuyoEngine {
   };
 
   private beginResolve(board: Board) {
+    this.resolveToken++;
+    const token = this.resolveToken;
     this.commit({ phase: "resolving", current: null, chain: 0 });
-    this.resolveStep(board, 0, 0);
+    this.resolveStep(board, 0, 0, token);
   }
 
-  private resolveStep(board: Board, chain: number, accScore: number) {
-    if (this.disposed) return;
+  private resolveStep(board: Board, chain: number, accScore: number, token: number) {
+    if (this.disposed || token !== this.resolveToken) return;
     const { board: settled } = applyGravity(board);
     const groups = findGroups(settled);
     if (groups.length === 0) {
@@ -243,11 +251,12 @@ export class PuyoEngine {
     this.fire({ type: "pop", chain: nextChain });
     if (leveledUp) this.fire({ type: "levelup", level: newLevel });
     this.resolveHandle = setTimeout(() => {
-      if (this.disposed) return;
-      const cleared = removeGroups(settled, groups);
-      this.commit({ board: cleared, popping: [] });
+      if (this.disposed || token !== this.resolveToken) return;
+      const clearedBoard = removeGroups(settled, groups);
+      this.commit({ board: clearedBoard, popping: [] });
       this.resolveHandle = setTimeout(() => {
-        this.resolveStep(cleared, nextChain, accScore + gained);
+        if (this.disposed || token !== this.resolveToken) return;
+        this.resolveStep(clearedBoard, nextChain, accScore + gained, token);
       }, POP_SETTLE_MS);
     }, POP_FLASH_MS);
   }

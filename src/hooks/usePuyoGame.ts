@@ -1,13 +1,13 @@
 "use client";
 
-import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { PuyoEngine } from "@/lib/puyo/engine";
 import { AudioController, SfxName } from "@/lib/puyo/audio";
 import { GameEvent } from "@/lib/puyo/types";
 
 export function usePuyoGame() {
-  const engine = useMemo(() => new PuyoEngine(), []);
-  const audio = useMemo(() => new AudioController(), []);
+  const [engine] = useState(() => new PuyoEngine());
+  const [audio] = useState(() => new AudioController());
   const [muted, setMuted] = useState(false);
 
   useEffect(() => () => engine.dispose(), [engine]);
@@ -105,13 +105,21 @@ export function usePuyoGame() {
     const onKeyUp = (e: KeyboardEvent) => {
       if (e.key === "ArrowDown") engine.softDrop(false);
     };
+    const releaseSoftDrop = () => engine.softDrop(false);
+    const onVisibility = () => {
+      if (document.visibilityState !== "visible") releaseSoftDrop();
+    };
     const onPointerDown = () => ensureAudio();
     window.addEventListener("keydown", onKey);
     window.addEventListener("keyup", onKeyUp);
+    window.addEventListener("blur", releaseSoftDrop);
+    document.addEventListener("visibilitychange", onVisibility);
     window.addEventListener("pointerdown", onPointerDown, { passive: true });
     return () => {
       window.removeEventListener("keydown", onKey);
       window.removeEventListener("keyup", onKeyUp);
+      window.removeEventListener("blur", releaseSoftDrop);
+      document.removeEventListener("visibilitychange", onVisibility);
       window.removeEventListener("pointerdown", onPointerDown);
     };
   }, [engine, audio]);
